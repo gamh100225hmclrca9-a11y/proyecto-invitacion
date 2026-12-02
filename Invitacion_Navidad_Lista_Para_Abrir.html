@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invitación Navideña</title>
+<style>
+:root{--red:#a51f35;--green:#123d32;--gold:#f6d889;--cream:#fff8e9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,'Times New Roman',serif;color:var(--cream);background:radial-gradient(circle at 15% 15%,#28634b 0,#123d32 38%,#08271f 100%);overflow-x:hidden;display:grid;place-items:center;padding:28px 16px}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flake{position:absolute;top:-15px;color:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.card{position:relative;z-index:1;width:min(100%,650px);padding:clamp(28px,6vw,54px);text-align:center;border:2px solid var(--gold);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));box-shadow:0 22px 70px #0008,inset 0 0 35px #f6d88918;backdrop-filter:blur(7px)}
+.card:before,.card:after{content:"✦";position:absolute;color:var(--gold);font-size:25px}
+.card:before{top:15px;left:18px}.card:after{right:18px;bottom:15px}
+.eyebrow{letter-spacing:5px;text-transform:uppercase;color:var(--gold);font: bold 12px Arial,sans-serif}
+h1{font-size:clamp(42px,9vw,72px);line-height:1;margin:17px 0 10px;color:#fff2cf;text-shadow:0 4px 18px #0008}
+.subtitle{font-size:20px;color:#f6d889;margin:0 0 24px}
+.tree{font-size:58px;margin:12px 0;filter:drop-shadow(0 5px 9px #0007)}
+.message{font-size:18px;line-height:1.65;max-width:490px;margin:0 auto 25px;color:#fff9ed}
+.details{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:25px 0}
+.detail{padding:15px 10px;border:1px solid #f6d88988;border-radius:13px;background:#061e1870}
+.detail b{display:block;color:var(--gold);font:12px Arial,sans-serif;letter-spacing:2px;margin-bottom:7px}
+.detail span{font-size:17px}
+button{border:0;border-radius:999px;padding:14px 25px;background:var(--red);color:white;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 7px 18px #0005;transition:.2s}
+button:hover{transform:translateY(-2px);background:#c52b45}
+.secondary{background:transparent;border:1px solid var(--gold);margin-left:8px}
+.secondary:hover{background:#ffffff16}
+.footer{margin-top:27px;color:#f6d889;font-size:14px;font-style:italic}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:18px;z-index:5}
+.modal.show{display:grid}
+.dialog{width:min(100%,420px);background:var(--cream);color:#18372d;padding:28px;border-radius:18px;text-align:center;box-shadow:0 20px 60px #0008}
+.dialog h2{color:var(--red);margin-top:0}
+.dialog p{line-height:1.5}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #b8b8a7;border-radius:9px;font-size:15px}
+.dialog button{width:100%;margin:6px 0}
+.close{background:#31594b}
+#confirmation{font-weight:bold;color:#176344;min-height:24px}
+@media(max-width:480px){.details{grid-template-columns:1fr}.secondary{margin:10px 0 0}.message{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main class="card">
+  <div class="eyebrow">Una noche para compartir</div>
+  <div class="tree">🎄</div>
+  <h1>¡Feliz Navidad!</h1>
+  <p class="subtitle">Estás invitado a celebrar conmigo</p>
+  <p class="message">La Navidad se vuelve más especial cuando la compartimos con las personas que queremos. Acompáñame a disfrutar una noche llena de alegría, buenos momentos, comida deliciosa y espíritu navideño.</p>
+  <section class="details">
+    <div class="detail"><b>📅 FECHA</b><span>24 de diciembre</span></div>
+    <div class="detail"><b>🕖 HORA</b><span>7:00 p. m.</span></div>
+    <div class="detail"><b>📍 LUGAR</b><span>Mi casa</span></div>
+    <div class="detail"><b>🎁 VESTIMENTA</b><span>Toque navideño</span></div>
+  </section>
+  <button onclick="openModal()">Confirmar asistencia</button>
+  <button class="secondary" onclick="showSurprise()">🎅 Sorpresa</button>
+  <div class="footer" id="footer">¡Que la magia de la Navidad ilumine tu corazón!</div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog">
+    <h2 id="modalTitle">🎄 ¿Nos acompañas?</h2>
+    <p>Déjame saber si podrás venir a celebrar.</p>
+    <form id="rsvpForm">
+      <input id="guestName" type="text" placeholder="Tu nombre" required maxlength="45">
+      <select id="attendance">
+        <option value="¡Sí, ahí estaré!">¡Sí, ahí estaré!</option>
+        <option value="No podré asistir">No podré asistir</option>
+      </select>
+      <button type="submit">Enviar respuesta</button>
+    </form>
+    <div id="confirmation" aria-live="polite"></div>
+    <button class="close" onclick="closeModal()">Cerrar</button>
+  </div>
+</div>
+<script>
+const snow=document.getElementById('snow');
+for(let i=0;i<55;i++){
+  const f=document.createElement('span');
+  f.className='flake';f.textContent=Math.random()>.5?'❄':'✦';
+  f.style.left=Math.random()*100+'%';
+  f.style.fontSize=(8+Math.random()*13)+'px';
+  f.style.animationDuration=(6+Math.random()*10)+'s';
+  f.style.animationDelay=(-Math.random()*14)+'s';
+  snow.appendChild(f);
+}
+function openModal(){document.getElementById('modal').classList.add('show');document.getElementById('guestName').focus()}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function showSurprise(){
+  const messages=['🎁 ¡Que nunca falten motivos para sonreír!','✨ La mejor parte de la Navidad es compartirla.','☃️ ¡Prepárate para una noche increíble!'];
+  document.getElementById('footer').textContent=messages[Math.floor(Math.random()*messages.length)];
+}
+document.getElementById('rsvpForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const name=document.getElementById('guestName').value.trim();
+  const answer=document.getElementById('attendance').value;
+  document.getElementById('confirmation').textContent=`¡Gracias, ${name}! ${answer}`;
+});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
